@@ -104,3 +104,31 @@ def load_model(path):
         Le modèle chargé.
     """
     return joblib.load(path)
+
+
+CATEGORIES = {
+    "Geography": ["France", "Germany", "Spain"],
+    "Gender": ["Female", "Male"],
+}
+
+
+def predict_churn(model, customer_data):
+    """Prédit le churn d'un client à partir de ses données brutes.
+
+    Args:
+        model: modèle entraîné.
+        customer_data: dictionnaire des caractéristiques brutes du client.
+
+    Returns:
+        Tuple (prediction, probabilite) : 1 si le client va partir, sinon 0.
+    """
+    df = pd.DataFrame([customer_data])
+    df = df.drop(columns=[c for c in DROP_COLUMNS if c in df.columns])
+    for column, categories in CATEGORIES.items():
+        df[column] = pd.Categorical(df[column], categories=categories)
+    df = pd.get_dummies(df, columns=CATEGORICAL_COLUMNS, drop_first=True, dtype=int)
+    df = df.reindex(columns=model.feature_names_in_, fill_value=0)
+
+    prediction = int(model.predict(df)[0])
+    probability = float(model.predict_proba(df)[0][1])
+    return prediction, probability

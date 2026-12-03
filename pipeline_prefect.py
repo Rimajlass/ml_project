@@ -213,6 +213,23 @@ def clean_flow():
     nettoyer_projet()
 
 
+@task(name="lancer-api")
+def lancer_api():
+    """Lance le serveur FastAPI (bloquant : Ctrl+C pour arrêter)."""
+    subprocess.run(
+        [sys.executable, "-m", "uvicorn", "app:app",
+         "--host", "127.0.0.1", "--port", "8000"],
+        cwd=PROJECT_DIR,
+        check=False,
+    )
+
+
+@flow(name="api")
+def api_flow():
+    """Démarre l'API FastAPI de prédiction."""
+    lancer_api()
+
+
 FLOWS = {
     "install": install_flow,
     "code": code_flow,
@@ -224,6 +241,7 @@ FLOWS = {
     "test": test_flow,
     "clean": clean_flow,
     "all": all_flow,
+    "api": api_flow,
 }
 
 
