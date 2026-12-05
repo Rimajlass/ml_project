@@ -13,6 +13,7 @@ from model_pipeline import (
     prepare_data,
     save_model,
     train_model,
+    train_and_evaluate,
 )
 
 PROJECT_DIR = Path(__file__).resolve().parent
@@ -147,8 +148,11 @@ def code_flow():
 @flow(name="train")
 def train_flow(n_estimators: int = 100):
     """Prépare les données, entraîne le modèle et le sauvegarde."""
-    X_train, _, y_train, _ = preparation_donnees()
-    model = entrainement_modele(X_train, y_train, n_estimators)
+    X_train, X_test, y_train, y_test = preparation_donnees()
+    model, metrics = train_and_evaluate(
+        X_train, y_train, X_test, y_test, n_estimators
+    )
+    print(f"Métriques : {metrics}")
     sauvegarder_modele(model)
     return model
 
